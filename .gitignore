@@ -1,0 +1,20 @@
+# Dependency directories
+node_modules/
+
+# Compiler outputs
+dist/
+build/
+
+# Local configuration
+.env
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Agent logs / configurations
+.agents/
+scratch/
+task.md
+walkthrough.md
+implementation_plan.md

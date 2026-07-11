@@ -1,0 +1,41 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Job {
+  id             String           @id @default(uuid())
+  source         String
+  status         String           @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  params         Json             // Input parameters (e.g., query, limit)
+  error          String?          @db.Text
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  normalizedData NormalizedData[]
+
+  @@map("jobs")
+}
+
+model NormalizedData {
+  id          String   @id @default(uuid())
+  jobId       String
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  source      String
+  externalId  String
+  title       String
+  content     String   @db.Text
+  author      String
+  url         String
+  publishedAt DateTime
+  metadata    Json     // Extra source-specific fields
+  ingestedAt  DateTime @default(now())
+
+  // Database indexes optimized for time-series aggregation query reads
+  @@index([source, publishedAt])
+  @@index([publishedAt])
+  @@map("normalized_data")
+}
